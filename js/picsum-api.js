@@ -40,7 +40,6 @@ export async function fetchImage(url) {
     }
 
     const contentType = response.headers.get('content-type') || '';
-    console.log(response.headers.get('content-type'))
     if (contentType.includes('application/json')) {
       return await response.json();
     }
