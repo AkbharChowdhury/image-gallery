@@ -29,10 +29,12 @@ async function loadImages(images) {
 }
 
 function renderImage(blob) {
+    
     const gallery = document.querySelector('#image-gallery');
     const galleryItem = cloneTemplate('#gallery-item');
     const imgEl = galleryItem.querySelector('img');
     const objUrl = URL.createObjectURL(blob);
+
     imgEl.crossOrigin = 'anonymous';
     imgEl.src = objUrl;
     imgEl.onload = () => URL.revokeObjectURL(objUrl);
@@ -56,7 +58,7 @@ async function initialiseGallery() {
         renderImage(blob);
 
     } catch (error) {
-        console.warn('Failed to initialise gallery:', error.message);
+        console.warn(`Failed to initialise gallery: ${error.message}`);
     }
 }
 
@@ -68,21 +70,22 @@ blurToggle.addEventListener('change', (e) => {
 
 function getBlurSetting({ blurToggleIsOn = false, blurAmount = 0 } = {}) {
     if (!blurToggleIsOn) return false;
-    return (blurAmount === 0) ? true : blurAmount;
+    return blurAmount === 0 ? true : blurAmount;
 }
 
 async function imageFormSubmitted(e) {
     e.preventDefault();
+
     const blurOption = getBlurSetting({
         blurToggleIsOn: blurToggle.checked,
         blurAmount: parseInt(blurSlider.value)
     });
+    const imageUrl = buildPicsumUrl({
+        wantsGrayscale: grayscaleToggle.checked,
+        blur: blurOption,
+    });
 
     try {
-        const imageUrl = buildPicsumUrl({
-            wantsGrayscale: grayscaleToggle.checked,
-            blur: blurOption,
-        });
         renderImage(await fetchImage(imageUrl.href));
     } catch (error) {
         console.warn(`Whoops, we had issues fetching you new image: ${error.message}`);
