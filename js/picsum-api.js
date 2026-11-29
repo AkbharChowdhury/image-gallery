@@ -1,36 +1,37 @@
 const IMAGE_BASE_URL = 'https://picsum.photos/';
 const paramKeys = Object.freeze({
-    grayscale: 'grayscale',
-    blur: 'blur',
+  grayscale: 'grayscale',
+  blur: 'blur',
 });
 
 export function buildPicsumUrl({
-    width = 200,
-    height = 200,
-    wantsGrayscale = false,
-    blur = false
+  width = 200,
+  height = 200,
+  wantsGrayscale = false,
+  blur = false
 } = {}) {
-    const url = new URL(`${width}/${height}`, IMAGE_BASE_URL);
-    const params = url.searchParams;
+  const url = new URL(`${width}/${height}`, IMAGE_BASE_URL);
+  const params = url.searchParams;
 
-    // Empty string = ?grayscale without value
-    if (wantsGrayscale) {
-        params.set(paramKeys.grayscale, '');
-    }
+  // Empty string = ?grayscale
+  if (wantsGrayscale) {
+    params.set(paramKeys.grayscale, '');
+  }
 
-    const hasBlur = blur !== false;
-    if (hasBlur) {
-        const blurAmount = (blur === true) ? '' : blur;
-        params.set(paramKeys.blur, blurAmount);
-    }
+  const hasBlur = blur !== false;
+  if (hasBlur) {
+    const blurAmount = blur === true ? '' : blur;
+    params.set(paramKeys.blur, blurAmount);
+  }
 
-    console.log(`Fetching: ${url.href}`);
-    return url;
+  // console.log(`Fetching: ${url.href}`);
+  return url;
 }
 
 
 export async function fetchImage(url) {
   try {
+
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -40,6 +41,7 @@ export async function fetchImage(url) {
     }
 
     const contentType = response.headers.get('content-type') || '';
+
     if (contentType.includes('application/json')) {
       return await response.json();
     }
